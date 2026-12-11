@@ -22,6 +22,7 @@ from cloudshadow.data import (
 )
 from cloudshadow.model import MLP, max_param_diff
 from cloudshadow.train import train_single, train_three
+from cloudshadow.inspect import run_inspection, write_outputs
 from cloudshadow.validate import (
     align_predictions,
     predict_heldout,
@@ -122,6 +123,29 @@ def cmd_validate(cfg):
     return report["pass"]
 
 
+def cmd_inspect(cfg):
+    out = _out(cfg)
+    ds, mean, std = _load_gen(cfg)
+    for name in ("single_weights.npz",):
+        if not (out / name).exists():
+            sys.exit(f"缺少 {out/name}，请先运行: python main.py train")
+    model = MLP.load(out / "single_weights.npz")
+    report, items, _tickets, board, _preds = run_inspection(cfg, model, ds, mean, std)
+    write_outputs(out, report, items, board)
+
+    print(f"[抽验] 抽验清单 {report['n_items']} 条（选站/选帧按本次预测核对: {'一致' if report['selection_reproducible'] else '不一致'}）")
+    print(f"[抽验] 打乱混批 vs 逐帧独推 首次遮挡概率最大偏差 {report['batch_vs_single_max_diff']:.6f}（容差 {cfg.batch_prob_tol}）")
+    marks = report["marks"]
+    print(f"[抽验] 手工标线 {marks['n_signed']} 处，最大偏移 {marks['max_mark_offset_px']:.2f}px（上限 {cfg.mark_tol_px}px），问题 {len(marks['problems'])} 项")
+    print(f"[抽验] 迟回照片 {len(report['late_edition_items'])} 帧；已签注条目底图绑定完好: {'是' if report['signed_items_intact_after_late_arrival'] else '否'}；巡核单冻结: {'是' if report['tickets_frozen'] else '否'}（{report['tickets_frozen_probs_affected']} 张随模型改写会变的单据仍锁住取样值）")
+    b = report["boundary"]
+    print(f"[抽验] 归属边界 {b['n_pairs']} 格：重复标注 {b['n_duplicate']} 格，需补核 {b['n_recheck']} 格（逐站独推验收 {b['n_recheck_accepted']} 格）")
+    r = report["render"]
+    print(f"[抽验] {r['workers']} 核并发 {r['n_scenarios']} 场景渲染 P95 {r['p95_ms']:.1f}ms（上限 {r['target_p95_ms']}ms，底图全部正确: {'是' if r['all_correct_frames'] else '否'}）")
+    print(f"[抽验] 报告 -> {out/'inspection_report.json'}  结果: {'通过' if report['pass'] else '不通过'}")
+    return report["pass"]
+
+
 def cmd_bench(cfg):
     out = _out(cfg)
     ds, mean, std = _load_gen(cfg)
@@ -136,7 +160,7 @@ def cmd_bench(cfg):
 
 def main():
     ap = argparse.ArgumentParser(description="云影-屋顶功率对照训练工具：单席 vs 三席分训，云图乱序回传模拟")
-    ap.add_argument("cmd", choices=["gen", "train", "validate", "bench", "all"])
+    ap.add_argument("cmd", choices=["gen", "train", "validate", "bench", "inspect", "all"])
     ap.add_argument("--out", default=Config.out_dir, help="产物目录（默认 out/）")
     args = ap.parse_args()
     cfg = Config(out_dir=args.out)
@@ -151,13 +175,16 @@ def main():
         return 0 if cmd_validate(cfg) else 1
     if args.cmd == "bench":
         return 0 if cmd_bench(cfg) else 1
+    if args.cmd == "inspect":
+        return 0 if cmd_inspect(cfg) else 1
 
     cmd_gen(cfg)
     cmd_train(cfg)
     ok_v = cmd_validate(cfg)
     ok_b = cmd_bench(cfg)
-    print(f"[汇总] 对齐核对 {'通过' if ok_v else '不通过'}，吞吐 {'通过' if ok_b else '不通过'}")
-    return 0 if (ok_v and ok_b) else 1
+    ok_i = cmd_inspect(cfg)
+    print(f"[汇总] 对齐核对 {'通过' if ok_v else '不通过'}，吞吐 {'通过' if ok_b else '不通过'}，抽验 {'通过' if ok_i else '不通过'}")
+    return 0 if (ok_v and ok_b and ok_i) else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,47 @@
+{
+  "prediction_digest": "9c3b6a5df4f0728d360745ddaecec2addef941ccd8d597fcc64ae78e31375c59",
+  "n_items": 36,
+  "selection_reproducible": true,
+  "batch_vs_single_max_diff": 3.3306690738754696e-16,
+  "batch_vs_single_tol": 0.0003,
+  "batch_vs_single_pass": true,
+  "marks": {
+    "n_signed": 36,
+    "n_manual_target": 36,
+    "max_mark_offset_px": 0.8955717660023108,
+    "min_wrong_edition_offset_px": 12.81957589965637,
+    "problems": [],
+    "pass": true
+  },
+  "late_edition_items": [
+    "INSP-001",
+    "INSP-006",
+    "INSP-011",
+    "INSP-016",
+    "INSP-021",
+    "INSP-026",
+    "INSP-031",
+    "INSP-036"
+  ],
+  "signed_items_intact_after_late_arrival": true,
+  "tickets_frozen": true,
+  "tickets_frozen_probs_affected": 30,
+  "boundary": {
+    "n_pairs": 38,
+    "n_duplicate": 4,
+    "n_recheck": 18,
+    "n_recheck_accepted": 2,
+    "pass": true
+  },
+  "render": {
+    "n_scenarios": 50,
+    "workers": 2,
+    "p50_ms": 0.664166998831206,
+    "p95_ms": 0.9870190493529662,
+    "max_ms": 1.2831249987357296,
+    "all_correct_frames": true,
+    "target_p95_ms": 130.0,
+    "pass": true
+  },
+  "pass": true
+}
