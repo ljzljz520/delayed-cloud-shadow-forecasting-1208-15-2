@@ -1,0 +1,17 @@
+{
+  "n_single": 20736,
+  "n_three": 20736,
+  "n_matched": 20736,
+  "n_single_only": 0,
+  "n_three_only": 0,
+  "max_abs_diff_kw": 1.6076029396572267e-13,
+  "mean_abs_diff_kw": 3.0082160677307214e-15,
+  "p99_abs_diff_kw": 2.1316282072803006e-14,
+  "tolerance_kw": 0.04,
+  "rmse_single_kw": 5.298699394784677,
+  "rmse_three_kw": 5.298699394784678,
+  "rmse_single_oracle_kw": 5.000395019425787,
+  "rmse_single_high_power_kw": 8.836438262472875,
+  "rmse_single_high_power_oracle_kw": 8.324299544022589,
+  "pass": true
+}

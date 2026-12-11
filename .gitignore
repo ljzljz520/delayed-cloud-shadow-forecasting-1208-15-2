@@ -23,3 +23,8 @@ __pycache__/
 *.log
 .env
 .env.*
+
+# Generated training data and checkpoints
+/out/dataset.npz
+/out/single_weights.npz
+/out/three_weights.npz
